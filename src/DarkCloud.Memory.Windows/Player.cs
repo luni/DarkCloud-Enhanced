@@ -588,8 +588,8 @@ namespace DarkCloudEnhancedMod
             private const int id = 0x21EA7590;
             //private const int level = 0x21EA7592;        //The level # displayed on the weapon name
             private const int attack = 0x21EA7594;
-            private const int endurance = 0x21EA7594;
-            private const int speed = 0x21EA7594;
+            private const int endurance = 0x21EA7596;
+            private const int speed = 0x21EA7598;
             private const int magic = 0x21EA759A;
             private const int maxWhp = 0x21EA759C;
             private const int whp = 0x21EA75A0;

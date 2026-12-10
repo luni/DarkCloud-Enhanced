@@ -39,6 +39,34 @@ namespace DarkCloud.Core.Tests.Dungeon
             Assert.Equal(0, ReadByte(memory, 0x1030));
         }
 
+        [Fact]
+        public void TryFixDoors_WhenTriggerIsNaN_DoesNothing()
+        {
+            var memory = new InMemoryGameMemory(0x1000, 0x100);
+            var layout = new FakeUngagaDoorLayout(0x1020);
+            WriteFloat(memory, 0x1020, float.NaN);
+
+            var service = new UngagaDoorService(memory, layout);
+            bool fixedDoors = service.TryFixDoors(3);
+
+            Assert.False(fixedDoors);
+            Assert.Equal(0, ReadByte(memory, 0x1030));
+        }
+
+        [Fact]
+        public void TryFixDoors_WhenTriggerIsOnlyApproximately150_DoesNothing()
+        {
+            var memory = new InMemoryGameMemory(0x1000, 0x100);
+            var layout = new FakeUngagaDoorLayout(0x1020);
+            WriteFloat(memory, 0x1020, 150.00005f);
+
+            var service = new UngagaDoorService(memory, layout);
+            bool fixedDoors = service.TryFixDoors(3);
+
+            Assert.False(fixedDoors);
+            Assert.Equal(0, ReadByte(memory, 0x1030));
+        }
+
         private static byte ReadByte(InMemoryGameMemory memory, long address)
         {
             var buffer = new byte[1];

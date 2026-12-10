@@ -14,6 +14,7 @@ namespace DarkCloud.Core.Dungeon
         private readonly IUngagaDoorMemoryLayout _layout;
 
         public const float TriggerValue = 150f;
+        private static readonly int TriggerBits = BitConverter.ToInt32(BitConverter.GetBytes(TriggerValue), 0);
         public const byte DoorByteValue = 30;
         public const float DoorFloatValue = 50f;
 
@@ -28,7 +29,7 @@ namespace DarkCloud.Core.Dungeon
             if (!TryReadFloat(_layout.GetDoorCheckAddress(dungeon), out float value))
                 return false;
 
-            if (Math.Abs(value - TriggerValue) > 0.0001f)
+            if (BitConverter.ToInt32(BitConverter.GetBytes(value), 0) != TriggerBits)
                 return false;
 
             TryWriteByte(_layout.GetDoorByte1Address(dungeon), DoorByteValue);
