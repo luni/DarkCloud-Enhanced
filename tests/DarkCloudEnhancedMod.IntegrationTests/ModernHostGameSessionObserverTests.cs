@@ -196,6 +196,63 @@ namespace DarkCloudEnhancedMod.IntegrationTests
             await observer.OnShutdown();
         }
 
+        [Fact]
+        public async Task OnStateChanged_MainMenu_AppliesUserOptionsFromPersistence()
+        {
+            var ram = SnapshotTestHelper.CreateEmptyRam();
+            // Widescreen persistence byte set in the save-data region.
+            ram[0x1CE4491] = 1;
+            SnapshotTestHelper.UseSnapshot(ram, Region.NTSC);
+
+            var sink = new RecordingModStatusSink();
+            var clock = new NoDelayClock();
+            var options = new DarkCloud.Core.Options.UserOptionsService(new UserOptionsMemoryLayout());
+            var observer = new ModernHostGameSessionObserver(sink, clock, userOptions: options);
+            var context = new GameSessionContext(new LegacyProcessGameMemory(), new PassthroughAddressTranslator());
+
+            await observer.OnStateChanged(GameSessionState.None, GameSessionState.MainMenu, context);
+
+            var reader = new GameMemoryReader(new LegacyProcessGameMemory());
+            Assert.Equal(1, reader.ReadByte(0x21F10030L)); // widescreen pnach flag
+            Assert.Equal(0, reader.ReadByte(0x21F10034L)); // graphics pnach flag stays off
+
+            await observer.OnShutdown();
+        }
+
+        [Fact]
+        public async Task OnStateChanged_InGameEnhancedSave_AppliesMuteMusic()
+        {
+            var ram = SnapshotTestHelper.CreateEmptyRam();
+            ram[0x1CE4495] = 1; // mute-all-music persistence byte
+            // Original music control value (non-zero so it can be captured).
+            ram[0x199F53] = 0x25;
+            ram[0x199F54] = 0x64;
+            SnapshotTestHelper.UseSnapshot(ram, Region.NTSC);
+
+            var writer = new GameMemoryWriter(new LegacyProcessGameMemory());
+            writer.WriteByte(Addresses.mode, 0);
+            writer.WriteByte(0x21CE448A, 1);
+            writer.WriteByte((long)Addresses.checkFloor + 1, 255);
+
+            var sink = new RecordingModStatusSink();
+            var clock = new NoDelayClock();
+            var options = new DarkCloud.Core.Options.UserOptionsService(new UserOptionsMemoryLayout());
+            var observer = new ModernHostGameSessionObserver(sink, clock, userOptions: options);
+            var context = new GameSessionContext(new LegacyProcessGameMemory(), new PassthroughAddressTranslator());
+
+            await observer.OnStateChanged(GameSessionState.None, GameSessionState.MainMenu, context);
+
+            writer.WriteByte(Addresses.mode, 2);
+            await observer.OnStateChanged(GameSessionState.MainMenu, GameSessionState.InGame, context);
+
+            Assert.Equal(nameof(RecordingModStatusSink.ReportInGame), sink.LastCallName);
+
+            var reader = new GameMemoryReader(new LegacyProcessGameMemory());
+            Assert.Equal(0, reader.ReadUInt16(0x20299F53L)); // music muted
+
+            await observer.OnShutdown();
+        }
+
         private static void SetupMainMenu(out GameSessionContext context)
         {
             var ram = SnapshotTestHelper.CreateEmptyRam();

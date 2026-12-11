@@ -308,7 +308,7 @@ patch=1,EE,E1010000,extended,01F1002C //Option 2 Flag
 patch=1,EE,201AFFCC,extended,2442FFFF //Enable battle music
 
 patch=1,EE,E1010001,extended,01F10030 //Option 3 Flag
-patch=1,EE,2012DF78,extended,3C023F60 //widescreen
+patch=1,EE,2012DF78,extended,3C023F40 //widescreen
 patch=1,EE,E1010000,extended,01F10030 //Option 3 Flag
 patch=1,EE,2012DF78,extended,3C023F80 //normal screen
 

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using DarkCloud.Core.Configuration;
 using DarkCloud.Core.Features;
 using DarkCloud.Core.Logging;
+using DarkCloud.Core.Options;
 using DarkCloud.Core.Players;
 using DarkCloud.Core.Session;
 using DarkCloud.Memory.Abstractions;
@@ -32,13 +33,15 @@ namespace DarkCloud.Memory.Windows
         private ModFeatureRunner _featureRunner;
         private Task _featureRunnerTask;
         private PlayerPresenceService _playerPresence;
+        private readonly UserOptionsService _userOptions;
 
-        public ModernHostGameSessionObserver(IModStatusSink sink, IClock clock, IModLogger logger = null, ModConfiguration configuration = null)
+        public ModernHostGameSessionObserver(IModStatusSink sink, IClock clock, IModLogger logger = null, ModConfiguration configuration = null, UserOptionsService userOptions = null)
         {
             _sink = sink ?? throw new ArgumentNullException(nameof(sink));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _logger = logger ?? NullModLogger.Instance;
             _configuration = configuration ?? ModConfigurationDefaults.Create();
+            _userOptions = userOptions;
             _featureCts = new CancellationTokenSource();
         }
 
@@ -76,14 +79,14 @@ namespace DarkCloud.Memory.Windows
                 case GameSessionState.MainMenu:
                     MainMenuThread.userMode = true;
                     await StopFeatureRunner();
-                    HandleMainMenuOrTitle();
+                    HandleMainMenuOrTitle(memory);
                     _sink.ReportMainMenu();
                     break;
 
                 case GameSessionState.TitleScreen:
                     MainMenuThread.userMode = true;
                     await StopFeatureRunner();
-                    HandleMainMenuOrTitle();
+                    HandleMainMenuOrTitle(memory);
                     _sink.ReportTitleScreen();
                     break;
 
@@ -110,7 +113,7 @@ namespace DarkCloud.Memory.Windows
             await ShutdownFeatureRunnerAsync(null).ConfigureAwait(false);
         }
 
-        private void HandleMainMenuOrTitle()
+        private void HandleMainMenuOrTitle(IGameMemory memory)
         {
             if (!_bootedAndInitialized)
             {
@@ -119,8 +122,25 @@ namespace DarkCloud.Memory.Windows
                 _bootedAndInitialized = true;
             }
 
+            ApplyUserOptions(memory);
+
             _sawMenuSinceLastInGame = true;
             _waitingForGameReset = false;
+        }
+
+        private void ApplyUserOptions(IGameMemory memory)
+        {
+            if (_userOptions == null || memory == null)
+                return;
+
+            try
+            {
+                _userOptions.TryApplyFromMemory(memory, out _);
+            }
+            catch (Exception exception)
+            {
+                _logger.Error(exception, "Failed to apply user options.");
+            }
         }
 
         private async Task HandleInGameAsync(IGameMemory memory, CancellationToken cancellationToken)
@@ -199,6 +219,8 @@ namespace DarkCloud.Memory.Windows
 
             if (cancellationToken.IsCancellationRequested)
                 return;
+
+            ApplyUserOptions(memory);
 
             _playerPresence = new PlayerPresenceService(memory, new PlayerPresenceMemoryLayout());
 

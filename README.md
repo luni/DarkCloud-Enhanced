@@ -66,6 +66,42 @@ sudo sysctl kernel.yama.ptrace_scope=0
 
 Flatpak builds are supported. The mod tries `/proc/PID/exe` first and falls back through `/proc/PID/root/<exe-path>` and `/proc/PID/root/<path-from-maps>` to read the ELF inside the sandbox.
 
+## Setup: installing the PNACH cheat file
+
+Most mod features are driven by a PCSX2 cheat patch that ships with the mod. Copy the file matching your game region from the mod's `Resources/PNACH/` output folder into your PCSX2 `cheats` folder and enable cheats in PCSX2 (`Settings -> Emulation -> Enable Cheats`):
+
+- NTSC-U (`SCUS-97111`, CRC `A5C05C78`): `A5C05C78.pnach`
+- PAL (`SCES-50295`, CRC `0BAA8DD8`): `SCES-50295_0BAA8DD8.pnach`
+
+If the patch is missing or cheats are disabled, the mod detects it and reports "PNACH disabled".
+
+## Options and graphics enhancements
+
+The mod window has an **Options** panel (enabled once the game is detected) with the following toggles. Options are stored in the save file itself, so they travel with each save:
+
+- **Improved graphics** - a patch bundle by kozarovv/asasega: increased NPC draw distance, higher LOD distance, medium shadow lock, depth-of-field removal, and a no-interlacing hack. This is *experimental*: the PCSX2 wiki notes the NPC draw distance patch can corrupt textures, and removing depth of field deliberately changes the look of distant scenery. If you dislike the result, toggle it off; the original rendering is restored.
+- **Widescreen 16:9** - the same widescreen patch the official [pcsx2_patches](https://github.com/PCSX2/pcsx2_patches) database ships, but toggleable in-game. Set PCSX2's aspect ratio to 16:9 (or enable PCSX2's own widescreen patch, which does it for you) for correct proportions. **Do not enable both the mod toggle and PCSX2's built-in widescreen patch at the same time** - while the mod option is off, its patch actively restores the original projection and fights the built-in one. Pick one; the mod toggle is the more convenient option.
+- **Disable low weapon HP beeping** - silences the weapon-about-to-break warning beeps.
+- **Disable battle music** - keeps the ambient track instead of switching to battle music.
+- **Mute all music** - applies after changing area.
+- **Disable character attack voices** - mutes attack grunts and voice lines.
+
+### HD textures
+
+The community HD texture pack [Dark Cloud HD 4k by 1vierock](https://www.vierockhd.com/ps2/dark-cloud-hd) (~1.5 GB) replaces most game textures with upscaled and reworked versions and pairs well with the mod. It is installed emulator-side, independently of the mod:
+
+1. Extract the pack into PCSX2's `textures` folder so the game CRC folder (`A5C05C78` for NTSC-U) ends up inside it.
+2. In PCSX2 enable texture replacement (`Settings -> Graphics -> Texture Replacement -> Load Textures`).
+3. For best results set texture filtering to `Bilinear (Forced)` as recommended by texture-pack authors.
+
+### PCSX2 rendering settings
+
+Mod-independent settings worth knowing about:
+
+- **Internal resolution** upscaling (`Settings -> Graphics -> Rendering`) is the single biggest visual improvement on modern displays.
+- **No-Interlacing patches**: PCSX2 ships a built-in no-interlace patch for Dark Cloud. The mod's "Improved graphics" bundle already includes an equivalent hack, so you do not need both.
+- **Post-processing shaders**: PCSX2 removed external shader support in late 2022. CRT and scanline-style shaders currently require external tools such as ReShade; RetroArch-style shader presets may return once PCSX2's draft librashader integration lands.
+
 ## Verification
 
 ### PAL port verification
