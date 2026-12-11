@@ -88,11 +88,13 @@ The mod window has an **Options** panel (enabled once the game is detected) with
 
 ### HD textures
 
-The community HD texture pack [Dark Cloud HD 4k by 1vierock](https://www.vierockhd.com/ps2/dark-cloud-hd) (~1.5 GB) replaces most game textures with upscaled and reworked versions and pairs well with the mod. It is installed emulator-side, independently of the mod:
+PCSX2 supports native texture replacement, so HD texture packs work independently of the mod: extract a pack into PCSX2's `textures` folder so the game CRC folder (`A5C05C78` for NTSC-U) ends up inside it, enable `Settings -> Graphics -> Texture Replacement -> Load Textures`, and set texture filtering to `Bilinear (Forced)` for best results.
 
-1. Extract the pack into PCSX2's `textures` folder so the game CRC folder (`A5C05C78` for NTSC-U) ends up inside it.
-2. In PCSX2 enable texture replacement (`Settings -> Graphics -> Texture Replacement -> Load Textures`).
-3. For best results set texture filtering to `Bilinear (Forced)` as recommended by texture-pack authors.
+As far as we know there is currently **no free complete HD texture pack for Dark Cloud 1**:
+
+- [Dark Cloud HD 4k by 1vierock](https://www.vierockhd.com/ps2/dark-cloud-hd) (~1.5 GB) is the only complete pack, but it is **paid** - sold through the author's ko-fi page. We have no affiliation with it and cannot vouch for it; buy at your own discretion.
+- The older Topaz-Reality pack sometimes mentioned in forum posts was never complete and was built for a long-obsolete texture-replacement plugin, so it is not usable with modern PCSX2.
+- Because PCSX2 can also *dump* textures (`Load Textures`/`Dump Textures` in the same settings section), a free community pack could be built by upscaling the dumps with tools like Real-ESRGAN - it just does not exist yet. Contributions or pointers to a free pack are welcome.
 
 ### PCSX2 rendering settings
 
