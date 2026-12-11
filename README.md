@@ -88,13 +88,15 @@ The mod window has an **Options** panel (enabled once the game is detected) with
 
 ### HD textures
 
-PCSX2 supports native texture replacement, so HD texture packs work independently of the mod: extract a pack into PCSX2's `textures` folder so the game CRC folder (`A5C05C78` for NTSC-U) ends up inside it, enable `Settings -> Graphics -> Texture Replacement -> Load Textures`, and set texture filtering to `Bilinear (Forced)` for best results.
+PCSX2 supports native texture replacement, so HD texture packs work independently of the mod: extract a pack into PCSX2's `textures` folder so the files end up in `textures/<game serial>/replacements/` (serial `SCUS-97111` for NTSC-U Dark Cloud), enable `Settings -> Graphics -> Texture Replacement -> Load Textures`, and set texture filtering to `Bilinear (Forced)` for best results.
 
-As far as we know there is currently **no free complete HD texture pack for Dark Cloud 1**:
+The only complete pack we know of is [Dark Cloud HD 4k by 1vierock](https://www.vierockhd.com/ps2/dark-cloud-hd) (~1.5 GB):
 
-- [Dark Cloud HD 4k by 1vierock](https://www.vierockhd.com/ps2/dark-cloud-hd) (~1.5 GB) is the only complete pack, but it is **paid** - sold through the author's ko-fi page. We have no affiliation with it and cannot vouch for it; buy at your own discretion.
+- It is officially **paid**, sold through the author's ko-fi page. We have no affiliation with it and cannot vouch for it.
+- Unofficial re-uploaded copies circulate freely, for example in the archive.org collection [ps2-hd-apr-15-2023](https://archive.org/details/ps2-hd-apr-15-2023) (file `1vierock PS2 HD Texture Packs/Dark Cloud HD PS2 1vierock/SCUS-97111(Darkcloud).7z`). Note these mirrors may not be the latest version and their contents are unverified - scan before use.
+- The pack targets the NTSC-U serial. PAL users can try renaming the texture folder to their serial (`SCES-50295`); textures shared between regions should apply, while region-specific ones will not be covered.
+- Some texture packs were built against older PCSX2 versions whose texture hashing has since changed, so individual textures may fail to load on current PCSX2. If that happens, check which PCSX2 version the pack recommends.
 - The older Topaz-Reality pack sometimes mentioned in forum posts was never complete and was built for a long-obsolete texture-replacement plugin, so it is not usable with modern PCSX2.
-- Because PCSX2 can also *dump* textures (`Load Textures`/`Dump Textures` in the same settings section), a free community pack could be built by upscaling the dumps with tools like Real-ESRGAN - it just does not exist yet. Contributions or pointers to a free pack are welcome.
 
 ### PCSX2 rendering settings
 
